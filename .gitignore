@@ -1,0 +1,36 @@
+# ESP-IDF build output
+build/
+sdkconfig
+sdkconfig.old
+
+# Managed components (resolved from idf_component.yml)
+managed_components/
+dependencies.lock
+
+# Editor / OS noise
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+
+# Host test binaries
+tests/host/build/
+tests/host/*.exe
+tests/host/*.o
+
+# Captures and local artefacts
+captures/
+*.log
+*.bin.tmp

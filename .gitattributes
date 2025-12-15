@@ -1,0 +1,17 @@
+* text=auto eol=lf
+
+*.c    text diff=cpp
+*.h    text diff=cpp
+*.md   text
+*.yml  text
+*.yaml text
+*.py   text
+*.ps1  text
+*.cmake text
+
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.pdf  binary
+*.bin  binary
