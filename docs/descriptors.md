@@ -37,11 +37,11 @@ offset  size  contents
  25       7   EP 0x81 IN,  bulk, 64 B
  32       8   IAD: interfaces 1-2, CDC
  40       9   interface 1: CDC communication
- 49       5   CDC header functional descriptor (bcdCDC 1.10)
+ 49       5   CDC header functional descriptor (bcdCDC as emitted by TinyUSB)
  54       5   CDC call-management functional descriptor
  59       4   CDC ACM functional descriptor
  63       5   CDC union functional descriptor (1 -> 2)
- 68       7   EP 0x82 IN, interrupt, 16 B, 16 ms
+ 68       7   EP 0x82 IN, interrupt, 16 B, 1 ms
  75       9   interface 2: CDC data
  84       7   EP 0x02 OUT, bulk, 64 B
  91       7   EP 0x83 IN,  bulk, 64 B
@@ -73,7 +73,7 @@ TUD_CDC_DESCRIPTOR(ITF_NUM_CDC, 5, 0x82, 16, 0x02, 0x83, 64)
 | 0x00 | both | control | 64 | - | EP0 |
 | 0x01 | OUT | bulk | 64 | - | MSC data out |
 | 0x81 | IN | bulk | 64 | - | MSC data in |
-| 0x82 | IN | interrupt | 16 | 16 ms | CDC notifications |
+| 0x82 | IN | interrupt | 16 | 1 ms | CDC notifications |
 | 0x02 | OUT | bulk | 64 | - | CDC data out |
 | 0x83 | IN | bulk | 64 | - | CDC data in |
 
@@ -113,7 +113,8 @@ build fails with `_Static_assert` if a configured string is longer than 64 chara
 
 - Communication interface class 0x02, subclass 0x02, protocol 0x00 (no AT commands).
 - Data interface class 0x0A.
-- ACM capabilities 0x02: line coding and serial state notifications.
+- ACM capabilities come from the TinyUSB template; the current value (0x06) advertises
+  line-coding and send-break support.
 - Notification endpoint carries `SERIAL_STATE` (DCD/DSR) and `RESPONSE_AVAILABLE` only.
 - Line coding is accepted and reported by the console but has no effect on the virtual
   baud rate.
