@@ -1,0 +1,5 @@
+dependencies:
+  idf: ">=5.2"
+  # 1.7.x is the last 1.x line with the stable descriptor-install API used by
+  # this project. 2.x changes descriptor ownership and task setup.
+  espressif/esp_tinyusb: "~1.7.6"

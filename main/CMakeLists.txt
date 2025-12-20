@@ -1,0 +1,12 @@
+idf_component_register(
+    SRCS
+        "app_main.c"
+    INCLUDE_DIRS
+        "."
+    REQUIRES
+        driver
+        sdmmc
+        esp_tinyusb
+        tinyusb
+        esp_hw_support
+)
