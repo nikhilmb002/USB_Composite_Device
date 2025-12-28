@@ -1,8 +1,11 @@
 idf_component_register(
     SRCS
         "app_main.c"
+        "usb/usb_descriptors.c"
+        "usb/usb_device.c"
     INCLUDE_DIRS
         "."
+        "usb"
     REQUIRES
         driver
         sdmmc

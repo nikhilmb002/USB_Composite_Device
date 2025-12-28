@@ -11,6 +11,7 @@
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "usb_device.h"
 #include "version.h"
 
 static const char *TAG = APP_TAG;
@@ -19,6 +20,10 @@ void app_main(void)
 {
     ESP_LOGI(TAG, "booting %s %s (%s %s)", APP_NAME, FW_VERSION_STRING, FW_BUILD_DATE,
              FW_BUILD_TIME);
+
+    ESP_ERROR_CHECK(usb_device_start());
+
+    ESP_LOGI(TAG, "USB composite device ready; console attaches when the host opens the port");
 
     while (true) {
         vTaskDelay(pdMS_TO_TICKS(1000));
