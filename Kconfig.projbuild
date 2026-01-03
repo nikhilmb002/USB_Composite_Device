@@ -1,0 +1,190 @@
+menu "USB Composite Device"
+
+    menu "USB identity"
+
+        config APP_USB_VID
+            hex "Vendor ID (VID)"
+            range 0x0001 0xFFFF
+            default 0x303A
+            help
+                USB vendor identifier. The default is Espressif's development
+                VID (0x303A). For a production device, use a VID assigned to
+                your organisation by the USB-IF.
+
+        config APP_USB_PID
+            hex "Product ID (PID)"
+            range 0x0001 0xFFFF
+            default 0x80C0
+            help
+                Product identifier within APP_USB_VID. Espressif's development
+                PID range is 0x4000-0x4FFF; 0x80C0 is an example outside it so
+                that the custom identity is obvious in host tools.
+
+        config APP_USB_MANUFACTURER
+            string "Manufacturer string"
+            default "NikhilMB Embedded"
+            help
+                Manufacturer string descriptor (max 31 characters, enforced at
+                compile time).
+
+        config APP_USB_PRODUCT
+            string "Product string"
+            default "ESP32-S3 Composite Device"
+            help
+                Product string descriptor (max 31 characters, enforced at
+                compile time).
+
+        config APP_USB_SERIAL_FROM_MAC
+            bool "Derive serial number from factory MAC"
+            default y
+            help
+                Build the iSerialNumber string from the 48-bit factory MAC:
+                twelve uppercase hex digits. Disable to use a fixed placeholder
+                (useful for descriptor fuzzing, not for production).
+
+    endmenu # USB identity
+
+    menu "Mass storage"
+
+        config APP_MSC_CACHE_SECTORS
+            int "Sector cache window (512-byte sectors)"
+            range 1 64
+            default 8
+            help
+                Number of sectors held in the write-back window. Larger values
+                coalesce more host writes but increase data at risk if power is
+                lost. 8 sectors (4 KiB) is a good compromise.
+
+        config APP_MSC_READ_ONLY
+            bool "Force read-only mass storage"
+            default n
+            help
+                Report the LUN as write-protected regardless of the SD card
+                switch. Can be overridden at runtime with `msc readonly off`
+                unless the SD card itself is locked.
+
+    endmenu # Mass storage
+
+    menu "SD card"
+
+        choice APP_SD_BUS_WIDTH
+            prompt "SDMMC bus width"
+            default APP_SD_BUS_1BIT
+            help
+                Board wiring must match. 4-bit mode needs D1/D2/D3 connected.
+
+            config APP_SD_BUS_1BIT
+                bool "1-bit"
+            config APP_SD_BUS_4BIT
+                bool "4-bit"
+        endchoice
+
+        config APP_SD_CLK_GPIO
+            int "CLK GPIO"
+            default 39
+        config APP_SD_CMD_GPIO
+            int "CMD GPIO"
+            default 38
+        config APP_SD_D0_GPIO
+            int "D0 GPIO"
+            default 40
+        config APP_SD_D1_GPIO
+            int "D1 GPIO"
+            default 41
+            depends on APP_SD_BUS_4BIT
+        config APP_SD_D2_GPIO
+            int "D2 GPIO"
+            default 42
+            depends on APP_SD_BUS_4BIT
+        config APP_SD_D3_GPIO
+            int "D3 GPIO"
+            default 47
+            depends on APP_SD_BUS_4BIT
+
+        config APP_SD_CD_GPIO
+            int "Card-detect GPIO (-1 = disabled)"
+            default -1
+            help
+                Optional card-detect switch. Disabled by default, in which case
+                the card is probed periodically with the SD protocol.
+
+        config APP_SD_CD_ACTIVE_LOW
+            bool "Card-detect is active low"
+            depends on APP_SD_CD_GPIO >= 0
+            default y
+
+        config APP_SD_MAX_FREQ_KHZ
+            int "Maximum SD clock (kHz)"
+            range 400 40000
+            default 20000
+            help
+                Upper bound for the SDMMC clock. 20 MHz is reliable on most
+                boards with short traces; 40 MHz is possible with good signal
+                integrity.
+
+        config APP_SD_PROBE_INTERVAL_MS
+            int "Media probe interval (ms)"
+            range 100 5000
+            default 500
+
+    endmenu # SD card
+
+    menu "Console"
+
+        config APP_SHELL_TASK_STACK
+            int "Shell task stack size"
+            default 6144
+
+        config APP_SHELL_MAX_ARGS
+            int "Maximum arguments per command"
+            range 4 32
+            default 12
+
+        config APP_SHELL_HISTORY_DEPTH
+            int "Command history depth"
+            range 0 16
+            default 8
+
+        config APP_CDC_RX_BUFFER_SIZE
+            int "CDC receive stream buffer (bytes)"
+            range 512 32768
+            default 4096
+
+        config APP_CDC_TX_BUFFER_SIZE
+            int "CDC transmit stream buffer (bytes)"
+            range 512 32768
+            default 8192
+
+        config APP_CDC_TX_TIMEOUT_MS
+            int "Blocking timeout for console writes (ms)"
+            range 10 5000
+            default 250
+
+    endmenu # Console
+
+    menu "Diagnostics"
+
+        config APP_STATUS_LED_GPIO
+            int "Status LED GPIO (-1 = disabled)"
+            default 2
+
+        config APP_STATUS_LED_ACTIVE_LOW
+            bool "Status LED is active low"
+            depends on APP_STATUS_LED_GPIO >= 0
+            default n
+
+        config APP_SELFTEST_ON_BOOT
+            bool "Run read-only self-test after boot"
+            default y
+            help
+                Checks that the USB stack is installed, the SD card responds and
+                the boot sector is readable. Results are printed on the UART log
+                and available through the `selftest` command.
+
+        config APP_VERBOSE_BOOT_LOG
+            bool "Log configuration values at boot"
+            default y
+
+    endmenu # Diagnostics
+
+endmenu
